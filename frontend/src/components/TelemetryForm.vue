@@ -1,5 +1,5 @@
 <script>
-import { mapActions } from 'pinia'
+import { mapActions, mapState } from 'pinia'
 
 import { useTelemetryStore } from '../stores/telemetry.js'
 
@@ -23,8 +23,12 @@ export default {
     }
   },
 
+  computed: {
+    ...mapState(useTelemetryStore, ['addError']),
+  },
+
   methods: {
-    ...mapActions(useTelemetryStore, ['addEntry']),
+    ...mapActions(useTelemetryStore, ['addEntry', 'clearActionErrors']),
 
     // The same rules as the API, so mistakes show up next to their field.
     validate() {
@@ -49,6 +53,8 @@ export default {
 
     async submit() {
       if (this.submitting) return
+      // Also clear them when validation stops us before addEntry.
+      this.clearActionErrors()
       this.errors = this.validate()
       if (Object.keys(this.errors).length > 0) return
 
@@ -150,6 +156,8 @@ export default {
       </select>
       <span v-if="errors.status" id="status-error" class="error">{{ errors.status }}</span>
     </div>
+
+    <p v-if="addError" class="error form-error" role="alert">{{ addError }}</p>
 
     <div class="actions">
       <button type="submit" :disabled="submitting">Add entry</button>

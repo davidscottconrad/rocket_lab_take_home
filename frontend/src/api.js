@@ -1,10 +1,36 @@
 const BASE_URL = '/telemetry'
+const UNREACHABLE = "Can't reach the server. Check that it is running and try again."
+
+// Turns a failed response into a sentence that can be shown to the user.
+async function errorMessage(response) {
+  // Vite's proxy answers 502 when the API is down.
+  if ([502, 503, 504].includes(response.status)) {
+    return UNREACHABLE
+  }
+  if (response.status === 422) {
+    try {
+      const body = await response.json()
+      // loc is a path such as ["body", "altitude"]; its end names the field.
+      return body.detail.map((item) => `${item.loc.at(-1)}: ${item.msg}`).join('; ')
+    } catch {
+      // Not the API's JSON, so use the general message below.
+    }
+  }
+  return `Something went wrong (status ${response.status}). Please try again.`
+}
 
 async function request(url, options) {
-  const response = await fetch(url, options)
-  // fetch only rejects on network failure, so check the status ourselves.
+  let response
+  try {
+    response = await fetch(url, options)
+  } catch {
+    // fetch only rejects when no response arrived at all.
+    throw new Error(UNREACHABLE)
+  }
   if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}`)
+    const error = new Error(await errorMessage(response))
+    error.status = response.status
+    throw error
   }
   // 204 has no body, so there is nothing to parse.
   if (response.status === 204) {
