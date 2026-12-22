@@ -258,3 +258,30 @@ def test_largest_page_size_is_accepted(client):
 )
 def test_bad_query_parameter_is_rejected(client, query):
     assert client.get(f"/telemetry?{query}").status_code == 422
+
+
+# --- satellite search ---
+
+
+@pytest.mark.parametrize(
+    "params, expected",
+    [
+        pytest.param({}, ["alpha-2", "KILO-1", "Kilo-1", "sky-3"], id="all"),
+        pytest.param({"search": "k"}, ["KILO-1", "Kilo-1", "sky-3"], id="ignores-case"),
+        pytest.param({"search": "K", "limit": 2}, ["KILO-1", "Kilo-1"], id="limit"),
+        pytest.param({"search": "zz"}, [], id="no-match"),
+    ],
+)
+def test_satellite_search(client, params, expected):
+    for satellite_id in ["sky-3", "Kilo-1", "alpha-2", "KILO-1", "sky-3"]:
+        create(client, satelliteId=satellite_id)
+
+    response = client.get("/satellites", params=params)
+
+    assert response.status_code == 200
+    assert response.json() == expected
+
+
+@pytest.mark.parametrize("query", [f"search={'x' * 65}", "limit=0", "limit=51"])
+def test_bad_satellite_search_is_rejected(client, query):
+    assert client.get(f"/satellites?{query}").status_code == 422

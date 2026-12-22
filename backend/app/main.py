@@ -27,6 +27,7 @@ async def lifespan(app: FastAPI):
 # The built-in docs page is replaced by the one in docs.py.
 app = FastAPI(title="Satellite Telemetry API", docs_url=None, lifespan=lifespan)
 app.include_router(routes.router)
+app.include_router(routes.satellites_router)
 app.include_router(docs_router)
 
 

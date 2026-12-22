@@ -2,8 +2,11 @@
 import { mapActions } from 'pinia'
 
 import { useTelemetryStore } from '../stores/telemetry.js'
+import SatelliteSearch from './SatelliteSearch.vue'
 
 export default {
+  components: { SatelliteSearch },
+
   data() {
     // What is typed here reaches the store only on Apply.
     return {
@@ -15,11 +18,14 @@ export default {
     ...mapActions(useTelemetryStore, ['applyFilters']),
 
     apply() {
+      // A search still waiting must not open the list after this.
+      this.$refs.search.close()
       this.draft.satelliteId = this.draft.satelliteId.trim()
       this.applyFilters(this.draft)
     },
 
     clear() {
+      this.$refs.search.close()
       this.draft = { satelliteId: '', status: '' }
       this.applyFilters(this.draft)
     },
@@ -30,8 +36,13 @@ export default {
 <template>
   <form class="fields" aria-label="Filter entries" @submit.prevent="apply">
     <div class="field">
-      <label for="filter-satellite-id">Satellite ID (exact match)</label>
-      <input id="filter-satellite-id" v-model="draft.satelliteId" type="text" />
+      <label for="filter-satellite-id">Satellite ID</label>
+      <SatelliteSearch
+        id="filter-satellite-id"
+        ref="search"
+        v-model="draft.satelliteId"
+        @choose="apply"
+      />
     </div>
 
     <div class="field">

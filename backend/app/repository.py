@@ -37,6 +37,16 @@ class TelemetryRepository:
         with self._lock:
             return self._entries.pop(entry_id, None) is not None
 
+    # Above list(): below it, "list[str]" would mean that method, not the type.
+    def satellite_ids(self, search: str, limit: int) -> list[str]:
+        with self._lock:
+            entries = list(self._entries.values())
+
+        text = search.casefold()
+        matches = {e.satellite_id for e in entries if text in e.satellite_id.casefold()}
+        # IDs that differ only in case tie on casefold, so the ID itself decides.
+        return sorted(matches, key=lambda i: (i.casefold(), i))[:limit]
+
     def list(
         self,
         satellite_id: str | None,

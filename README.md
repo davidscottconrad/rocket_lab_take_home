@@ -47,7 +47,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. The dev server forwards `/telemetry` to port 8000. To use an API somewhere else, set `API_URL`, for example `API_URL=http://127.0.0.1:9000 npm run dev`.
+Open http://localhost:5173. The dev server forwards `/telemetry` and `/satellites` to port 8000. To use an API somewhere else, set `API_URL`, for example `API_URL=http://127.0.0.1:9000 npm run dev`.
 
 ## Tests
 
@@ -69,6 +69,7 @@ cd frontend && npm test
 | `POST /telemetry` | 201, the new entry | 422 invalid body, 409 storage full |
 | `GET /telemetry/{id}` | 200, the entry | 404 not found, 422 ID is not an integer |
 | `DELETE /telemetry/{id}` | 204 | 404 not found, 422 ID is not an integer |
+| `GET /satellites` | 200, array of stored satellite IDs, sorted | 422 invalid parameter |
 
 Parameters for `GET /telemetry`, all optional:
 
@@ -80,6 +81,13 @@ Parameters for `GET /telemetry`, all optional:
 | `pageSize` | 1 to 100 | 20 |
 | `sortBy` | `timestamp`, `altitude`, `velocity` | `timestamp` |
 | `order` | `asc`, `desc` | `desc` |
+
+Parameters for `GET /satellites`, all optional:
+
+| Parameter | Values | Default |
+|---|---|---|
+| `search` | text the ID contains, ignoring case, at most 64 characters | all |
+| `limit` | 1 to 50 | 10 |
 
 Example:
 
@@ -103,7 +111,7 @@ curl -X POST http://localhost:8000/telemetry \
 - `status` is `healthy`, `warning` or `critical`. The brief names only the first and last, as examples.
 - Altitude is in km and velocity in km/s. Both must be above zero.
 - Timestamps must include a timezone and are converted to UTC. The dashboard shows UTC, and the form reads the typed time as UTC.
-- `satelliteId` is 1 to 64 characters, not counting spaces at either end. Filtering on it is an exact, case-sensitive match.
+- `satelliteId` is 1 to 64 characters, not counting spaces at either end. Filtering on it is an exact, case-sensitive match; the dashboard's search only suggests stored IDs, ignoring case.
 - "Retrieve all" means all pages: `GET /telemetry` is paginated by default.
 - The API stores at most 1,000 entries, because a public demo without a login needs some limit.
 - Data is lost on restart, and the API must run as one process, because each process would have its own copy.

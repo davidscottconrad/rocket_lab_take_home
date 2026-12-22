@@ -47,7 +47,7 @@ def test_frontend_is_served_without_hiding_the_api(client, monkeypatch, tmp_path
 
     assert client.get("/").text == "<h1>Built app</h1>"
     assert client.get("/telemetry").json()["total"] == 0
-    for path in ["/docs", "/openapi.json", "/boot-id"]:
+    for path in ["/satellites", "/docs", "/openapi.json", "/boot-id"]:
         response = client.get(path)
         assert response.status_code == 200
         assert "Built app" not in response.text

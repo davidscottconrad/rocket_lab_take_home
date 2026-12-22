@@ -54,10 +54,12 @@ label {
   font-weight: 600;
 }
 
+/* A fixed height, because Safari ignores min-height and padding on a native select. */
 input,
 select,
 button {
-  min-height: 2.5rem;
+  height: 2.5rem;
+  padding: 0.25rem 0.75rem;
   border: 1px solid #6b7280;
   border-radius: 6px;
   font: inherit;
@@ -65,11 +67,31 @@ button {
 
 input,
 select {
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
   min-width: 0;
-  padding: 0.25rem 0.5rem;
-  background: #fff;
+  background-color: #fff;
   color: inherit;
+}
+
+/* Safari's own placeholder grey is too pale to read easily. */
+::placeholder {
+  color: #6b7280;
+  opacity: 1;
+}
+
+/* appearance: none removes the arrow too, so this draws one. */
+select {
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234b5563' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+}
+
+/* iOS centres the value of a date input. */
+input::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 input[aria-invalid='true'],
@@ -78,7 +100,6 @@ select[aria-invalid='true'] {
 }
 
 button {
-  padding: 0.25rem 1rem;
   background: #fff;
   color: inherit;
   cursor: pointer;
@@ -98,6 +119,49 @@ button:disabled {
 :focus-visible {
   outline: 3px solid #1d4ed8;
   outline-offset: 2px;
+}
+
+.combobox {
+  position: relative;
+}
+
+/* Floats over what is below, so nothing moves when it opens. */
+.suggestions {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  left: 0;
+  z-index: 2;
+  max-height: 15rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #6b7280;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+  overflow-wrap: anywhere;
+}
+
+/* 2.5rem is tall enough to tap. */
+.suggestions li {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+
+.suggestions li:hover {
+  background: #e5e7eb;
+}
+
+.suggestions li[aria-selected='true'] {
+  background: #1d4ed8;
+  color: #fff;
+}
+
+.no-matches {
+  padding: 0.5rem 0.75rem;
 }
 
 /* The top padding lines the buttons up with the inputs, below the labels. */
@@ -157,6 +221,7 @@ td {
 }
 
 .sort-button {
+  height: auto;
   min-height: 2rem;
   padding: 0;
   border: 0;

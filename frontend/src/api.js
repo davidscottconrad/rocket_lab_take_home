@@ -66,3 +66,7 @@ export function createTelemetry(entry) {
 export function deleteTelemetry(id) {
   return request(`${BASE_URL}/${id}`, { method: 'DELETE' })
 }
+
+export function searchSatellites(search) {
+  return request(`/satellites?${new URLSearchParams({ search })}`)
+}

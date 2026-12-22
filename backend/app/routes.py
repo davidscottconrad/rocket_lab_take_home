@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from app.repository import StorageFull, TelemetryRepository
 from app.schemas import (
+    MAX_SATELLITE_ID_LENGTH,
     ErrorResponse,
     Status,
     Telemetry,
@@ -13,10 +14,9 @@ from app.schemas import (
 )
 
 # Replaces FastAPI's documented 422, which lists fields that our handler leaves out.
-router = APIRouter(
-    prefix="/telemetry",
-    responses={422: {"model": ValidationErrorResponse, "description": "Validation Error"}},
-)
+INVALID = {422: {"model": ValidationErrorResponse, "description": "Validation Error"}}
+router = APIRouter(prefix="/telemetry", responses=INVALID)
+satellites_router = APIRouter(prefix="/satellites", responses=INVALID)
 
 # One instance for the whole process, because the data lives in it.
 repository = TelemetryRepository()
@@ -83,3 +83,12 @@ def get_telemetry(entry_id: int, repo: Repository):
 def delete_telemetry(entry_id: int, repo: Repository):
     if not repo.delete(entry_id):
         raise not_found(entry_id)
+
+
+@satellites_router.get("", response_model=list[str])
+def list_satellite_ids(
+    repo: Repository,
+    search: Annotated[str, Query(max_length=MAX_SATELLITE_ID_LENGTH)] = "",
+    limit: Annotated[int, Query(ge=1, le=50)] = 10,
+):
+    return repo.satellite_ids(search, limit)
