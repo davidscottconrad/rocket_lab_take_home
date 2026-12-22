@@ -29,6 +29,25 @@ export default {
     ...mapState(useTelemetryStore, ['addError']),
   },
 
+  // Editing a field removes its message; submitting checks everything again.
+  watch: {
+    'draft.satelliteId'() {
+      delete this.errors.satelliteId
+    },
+    'draft.timestamp'() {
+      delete this.errors.timestamp
+    },
+    'draft.altitude'() {
+      delete this.errors.altitude
+    },
+    'draft.velocity'() {
+      delete this.errors.velocity
+    },
+    'draft.status'() {
+      delete this.errors.status
+    },
+  },
+
   methods: {
     ...mapActions(useTelemetryStore, ['addEntry', 'clearActionErrors']),
 

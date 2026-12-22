@@ -177,6 +177,7 @@ def test_empty_list_and_default_paging(client):
     [
         pytest.param({"satelliteId": "SAT-1"}, [0, 1], id="satellite"),
         pytest.param({"satelliteId": "SAT"}, [], id="partial-satellite"),
+        pytest.param({"satelliteId": ""}, [0, 1, 2], id="empty-satellite"),
         pytest.param({"status": "warning"}, [1, 2], id="status"),
         pytest.param({"satelliteId": "SAT-1", "status": "warning"}, [1], id="both"),
     ],

@@ -94,6 +94,16 @@ describe('TelemetryForm', () => {
     expect(errorTexts(wrapper)).toEqual([])
   })
 
+  it('removes a message once its field is edited', async () => {
+    fakeFetch()
+    const wrapper = await mountFilled({})
+    await submit(wrapper)
+    await wrapper.find('#altitude').setValue('400')
+
+    expect(errorTexts(wrapper)).toHaveLength(4)
+    expect(errorTexts(wrapper)).not.toContain('Enter an altitude above 0.')
+  })
+
   it('sends one POST when submitted twice', async () => {
     const calls = fakeFetch(json(entry(1), 201), page([entry(1)]))
     const wrapper = await mountFilled(VALID)

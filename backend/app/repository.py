@@ -60,7 +60,8 @@ class TelemetryRepository:
         with self._lock:
             entries = list(self._entries.values())
 
-        if satellite_id is not None:
+        # An empty value (?satelliteId=) means no filter, not "match nothing".
+        if satellite_id:
             entries = [e for e in entries if e.satellite_id == satellite_id]
         if status is not None:
             entries = [e for e in entries if e.status == status]
