@@ -55,6 +55,10 @@ After doing a final inspection, I wrote this report and went through each of the
 
 I asked it to fix the first five and redeploy, and I tested them myself. I reviewed the last one and decided that mobile was out of scope for this project.
 
+### Write-up
+
+I wrote out the methodology in my own words, then asked Claude to add titles, clean it up without changing any of my context, and add a summary at the top.
+
 ### Turn in
 
 Finally, I reviewed the packaging, including this document and the repo, and submitted it through the link in the email.
