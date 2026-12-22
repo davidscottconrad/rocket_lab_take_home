@@ -43,7 +43,7 @@ class TelemetryRepository:
         if status is not None:
             entries = [e for e in entries if e.status == status]
 
-        # id breaks ties, so equal values can't move between pages.
+        # Ties are ordered by id: newest entry first when descending, oldest when ascending.
         entries.sort(
             key=lambda e: (getattr(e, sort_by), e.id), reverse=order == "desc"
         )
