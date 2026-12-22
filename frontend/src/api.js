@@ -7,14 +7,19 @@ async function errorMessage(response) {
   if ([502, 503, 504].includes(response.status)) {
     return UNREACHABLE
   }
-  if (response.status === 422) {
-    try {
+  try {
+    if (response.status === 409) {
+      const { detail } = await response.json()
+      // The API's detail is already a sentence for the user.
+      if (typeof detail === 'string') return detail
+    }
+    if (response.status === 422) {
       const body = await response.json()
       // loc is a path such as ["body", "altitude"]; its end names the field.
       return body.detail.map((item) => `${item.loc.at(-1)}: ${item.msg}`).join('; ')
-    } catch {
-      // Not the API's JSON, so use the general message below.
     }
+  } catch {
+    // Not the API's JSON, so use the general message below.
   }
   return `Something went wrong (status ${response.status}). Please try again.`
 }

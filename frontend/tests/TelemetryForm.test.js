@@ -33,6 +33,7 @@ const typedValues = (wrapper) =>
 describe('TelemetryForm', () => {
   it.each([
     ['a blank satellite ID', '#satellite-id', '   ', 'Enter a satellite ID.'],
+    ['a 65-character satellite ID', '#satellite-id', 'x'.repeat(65), 'Use at most 64 characters.'],
     ['a missing timestamp', '#timestamp', '', 'Enter a complete date and time.'],
     ['an empty altitude', '#altitude', '', 'Enter an altitude above 0.'],
     ['a zero altitude', '#altitude', '0', 'Enter an altitude above 0.'],

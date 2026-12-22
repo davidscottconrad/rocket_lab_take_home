@@ -30,7 +30,16 @@ describe('api', () => {
     })
   })
 
+  it('shows the detail of a 409', async () => {
+    const detail = 'Storage is full (1000 entries). Delete an entry before adding another.'
+    fakeFetch(json({ detail }, 409))
+
+    await expect(createTelemetry({})).rejects.toMatchObject({ message: detail, status: 409 })
+  })
+
   it.each([
+    [409, '<html>not JSON</html>'],
+    [409, '{}'],
     [422, '<html>not JSON</html>'],
     [500, 'Internal Server Error'],
   ])('gives the general message for a %i it cannot explain', async (status, body) => {

@@ -2,6 +2,10 @@ import json
 
 import pytest
 
+from app.main import app
+from app.repository import TelemetryRepository
+from app.routes import get_repository
+
 FIELDS = ["satelliteId", "timestamp", "altitude", "velocity", "status"]
 
 
@@ -53,6 +57,31 @@ def test_integer_numbers_are_accepted(client):
     assert create(client, altitude=550)["altitude"] == 550
 
 
+def test_longest_satellite_id_is_accepted_and_spaces_do_not_count(client):
+    assert create(client, satelliteId=f"  {'x' * 64}  ")["satelliteId"] == "x" * 64
+
+
+def test_full_storage_is_409_until_an_entry_is_deleted(client):
+    repo = TelemetryRepository(max_entries=2)
+    app.dependency_overrides[get_repository] = lambda: repo
+    first = create(client)
+    create(client)
+
+    response = client.post("/telemetry", json=payload())
+
+    assert response.status_code == 409
+    assert response.json() == {
+        "detail": "Storage is full (2 entries). Delete an entry before adding another."
+    }
+    assert listing(client)["total"] == 2
+    client.delete(f"/telemetry/{first['id']}")
+    create(client)
+
+
+def test_default_limit_is_1000():
+    assert TelemetryRepository().max_entries == 1000
+
+
 @pytest.mark.parametrize("field", FIELDS)
 def test_missing_field_is_rejected(client, field):
     body = payload()
@@ -88,7 +117,13 @@ BAD_VALUES = {
     "timestamp": BAD_TIMESTAMPS,
     "altitude": BAD_NUMBERS,
     "velocity": BAD_NUMBERS,
-    "satelliteId": {"empty": '""', "blank": '"   "', "number": "5", "surrogate": r'"\ud800"'},
+    "satelliteId": {
+        "empty": '""',
+        "blank": '"   "',
+        "number": "5",
+        "surrogate": r'"\ud800"',
+        "too-long": json.dumps("x" * 65),
+    },
     "status": {"unknown": '"broken"', "wrong-case": '"Healthy"'},
 }
 

@@ -6,6 +6,8 @@ import { useTelemetryStore } from '../stores/telemetry.js'
 // What a datetime-local input produces; the seconds may be left off.
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/
 
+const MAX_ID_LENGTH = 64
+
 function emptyDraft() {
   return { satelliteId: '', timestamp: '', altitude: '', velocity: '', status: '' }
 }
@@ -33,8 +35,12 @@ export default {
     // The same rules as the API, so mistakes show up next to their field.
     validate() {
       const errors = {}
-      if (!this.draft.satelliteId.trim()) {
+      const satelliteId = this.draft.satelliteId.trim()
+      if (!satelliteId) {
         errors.satelliteId = 'Enter a satellite ID.'
+        // Spread counts characters as the API does; length counts an emoji as two.
+      } else if ([...satelliteId].length > MAX_ID_LENGTH) {
+        errors.satelliteId = `Use at most ${MAX_ID_LENGTH} characters.`
       }
       if (!DATE_TIME.test(this.draft.timestamp)) {
         errors.timestamp = 'Enter a complete date and time.'

@@ -3,8 +3,17 @@ import threading
 from app.schemas import Status, Telemetry, TelemetryCreate
 
 
+# The demo is public with no login, so the memory it can use is limited.
+MAX_ENTRIES = 1000
+
+
+class StorageFull(Exception):
+    pass
+
+
 class TelemetryRepository:
-    def __init__(self):
+    def __init__(self, max_entries: int = MAX_ENTRIES):
+        self.max_entries = max_entries
         self._entries: dict[int, Telemetry] = {}
         self._next_id = 1
         # FastAPI runs plain def endpoints in several threads at once.
@@ -12,6 +21,9 @@ class TelemetryRepository:
 
     def add(self, data: TelemetryCreate) -> Telemetry:
         with self._lock:
+            # Checked under the lock, so two requests can't both take the last place.
+            if len(self._entries) >= self.max_entries:
+                raise StorageFull
             entry = Telemetry(id=self._next_id, **data.model_dump())
             self._entries[entry.id] = entry
             self._next_id += 1

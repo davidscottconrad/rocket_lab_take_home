@@ -2,10 +2,21 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
-from app.repository import TelemetryRepository
-from app.schemas import Status, Telemetry, TelemetryCreate, TelemetryPage
+from app.repository import StorageFull, TelemetryRepository
+from app.schemas import (
+    ErrorResponse,
+    Status,
+    Telemetry,
+    TelemetryCreate,
+    TelemetryPage,
+    ValidationErrorResponse,
+)
 
-router = APIRouter(prefix="/telemetry")
+# Replaces FastAPI's documented 422, which lists fields that our handler leaves out.
+router = APIRouter(
+    prefix="/telemetry",
+    responses={422: {"model": ValidationErrorResponse, "description": "Validation Error"}},
+)
 
 # One instance for the whole process, because the data lives in it.
 repository = TelemetryRepository()
@@ -17,6 +28,11 @@ def get_repository() -> TelemetryRepository:
 
 
 Repository = Annotated[TelemetryRepository, Depends(get_repository)]
+
+
+# Only for /docs: errors that are raised by hand are not documented otherwise.
+NOT_FOUND = {404: {"model": ErrorResponse}}
+STORAGE_FULL = {409: {"model": ErrorResponse}}
 
 
 def not_found(entry_id: int) -> HTTPException:
@@ -41,12 +57,19 @@ def list_telemetry(
     return TelemetryPage(items=items, total=total, page=page, page_size=page_size)
 
 
-@router.post("", status_code=201, response_model=Telemetry)
+@router.post("", status_code=201, response_model=Telemetry, responses=STORAGE_FULL)
 def create_telemetry(data: TelemetryCreate, repo: Repository):
-    return repo.add(data)
+    try:
+        return repo.add(data)
+    except StorageFull:
+        raise HTTPException(
+            409,
+            f"Storage is full ({repo.max_entries} entries). "
+            "Delete an entry before adding another.",
+        )
 
 
-@router.get("/{entry_id}", response_model=Telemetry)
+@router.get("/{entry_id}", response_model=Telemetry, responses=NOT_FOUND)
 def get_telemetry(entry_id: int, repo: Repository):
     entry = repo.get(entry_id)
     if entry is None:
@@ -54,7 +77,9 @@ def get_telemetry(entry_id: int, repo: Repository):
     return entry
 
 
-@router.delete("/{entry_id}", status_code=204, response_class=Response)
+@router.delete(
+    "/{entry_id}", status_code=204, response_class=Response, responses=NOT_FOUND
+)
 def delete_telemetry(entry_id: int, repo: Repository):
     if not repo.delete(entry_id):
         raise not_found(entry_id)

@@ -6,6 +6,9 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 from pydantic.alias_generators import to_camel
 
 
+MAX_SATELLITE_ID_LENGTH = 64
+
+
 class Status(str, Enum):
     healthy = "healthy"
     warning = "warning"
@@ -23,7 +26,13 @@ PositiveNumber = Annotated[float, Field(strict=True, gt=0, allow_inf_nan=False)]
 
 class TelemetryBase(CamelModel):
     satellite_id: Annotated[
-        str, StringConstraints(strict=True, strip_whitespace=True, min_length=1)
+        str,
+        StringConstraints(
+            strict=True,
+            strip_whitespace=True,
+            min_length=1,
+            max_length=MAX_SATELLITE_ID_LENGTH,
+        ),
     ]
     timestamp: datetime
     altitude: PositiveNumber  # km
@@ -67,3 +76,18 @@ class TelemetryPage(CamelModel):
     total: int
     page: int
     page_size: int
+
+
+# The error bodies, so that /docs shows what is really returned.
+class ErrorResponse(BaseModel):
+    detail: str
+
+
+class ValidationErrorItem(BaseModel):
+    type: str
+    loc: list[str | int]
+    msg: str
+
+
+class ValidationErrorResponse(BaseModel):
+    detail: list[ValidationErrorItem]
