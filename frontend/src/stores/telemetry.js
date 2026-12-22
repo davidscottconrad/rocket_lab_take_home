@@ -138,7 +138,7 @@ export const useTelemetryStore = defineStore('telemetry', {
           this.deleteError = error.message
           return
         }
-        this.deleteError = 'That entry had already been deleted.'
+        this.deleteError = 'That entry was already deleted.'
       }
       await this.loadEntries()
     },

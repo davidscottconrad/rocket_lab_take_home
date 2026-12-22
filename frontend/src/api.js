@@ -1,5 +1,18 @@
 const BASE_URL = '/telemetry'
-const UNREACHABLE = "Can't reach the server. Check that it is running and try again."
+// These are read by people using the dashboard, so no status codes or jargon.
+const UNREACHABLE =
+  "We couldn't connect. Check your internet connection, or try again in a few minutes."
+const SOMETHING_WRONG = 'Something went wrong on our end. Please try again.'
+const FULL = 'The list is full. Delete an entry to make room for a new one.'
+
+// The API's field names, as the screen labels them.
+const FIELD_NAMES = {
+  satelliteId: 'satellite ID',
+  timestamp: 'date and time',
+  altitude: 'altitude',
+  velocity: 'velocity',
+  status: 'health status',
+}
 
 // Turns a failed response into a sentence that can be shown to the user.
 async function errorMessage(response) {
@@ -7,21 +20,27 @@ async function errorMessage(response) {
   if ([502, 503, 504].includes(response.status)) {
     return UNREACHABLE
   }
-  try {
-    if (response.status === 409) {
-      const { detail } = await response.json()
-      // The API's detail is already a sentence for the user.
-      if (typeof detail === 'string') return detail
-    }
-    if (response.status === 422) {
-      const body = await response.json()
-      // loc is a path such as ["body", "altitude"]; its end names the field.
-      return body.detail.map((item) => `${item.loc.at(-1)}: ${item.msg}`).join('; ')
-    }
-  } catch {
-    // Not the API's JSON, so use the general message below.
+  if (response.status === 409) {
+    return FULL
   }
-  return `Something went wrong (status ${response.status}). Please try again.`
+  if (response.status === 422) {
+    return rejectedMessage(response)
+  }
+  return SOMETHING_WRONG
+}
+
+// Names the fields the API refused, leaving out its technical explanation.
+async function rejectedMessage(response) {
+  let names = []
+  try {
+    const body = await response.json()
+    // loc is a path such as ["body", "altitude"]; its end names the field.
+    names = body.detail.map((item) => FIELD_NAMES[item.loc.at(-1)]).filter(Boolean)
+  } catch {
+    // Not the API's JSON, so there are no fields to name.
+  }
+  if (names.length === 0) return SOMETHING_WRONG
+  return `Please check the ${names.join(' and ')}, then try again.`
 }
 
 async function request(url, options) {

@@ -72,7 +72,7 @@ export default {
 
       <div v-if="loadError">
         <p class="error" role="alert">{{ loadError }}</p>
-        <button type="button" @click="retry">Retry</button>
+        <button type="button" @click="retry">Try again</button>
         <span v-if="loading" class="delayed"> Loading…</span>
       </div>
       <TelemetryTable v-else />

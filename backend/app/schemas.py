@@ -2,13 +2,15 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Annotated
 
+from dateutil.parser import isoparser
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from pydantic.alias_generators import to_camel
 
-from app.iso8601 import parse_iso8601
-
 
 MAX_SATELLITE_ID_LENGTH = 64
+
+# ISO 8601 requires "T"; without sep, any separator is accepted.
+parse_iso8601 = isoparser(sep="T").isoparse
 
 
 class Status(str, Enum):

@@ -59,10 +59,10 @@ export default {
         errors.satelliteId = 'Enter a satellite ID.'
         // Spread counts characters as the API does; length counts an emoji as two.
       } else if ([...satelliteId].length > MAX_ID_LENGTH) {
-        errors.satelliteId = `Use at most ${MAX_ID_LENGTH} characters.`
+        errors.satelliteId = `Satellite ID can be up to ${MAX_ID_LENGTH} characters.`
       }
       if (!DATE_TIME.test(this.draft.timestamp)) {
-        errors.timestamp = 'Enter a complete date and time.'
+        errors.timestamp = 'Enter both a date and a time.'
       }
       if (!isPositiveNumber(this.draft.altitude)) {
         errors.altitude = 'Enter an altitude above 0.'
@@ -71,7 +71,7 @@ export default {
         errors.velocity = 'Enter a velocity above 0.'
       }
       if (!this.draft.status) {
-        errors.status = 'Choose a status.'
+        errors.status = 'Choose a health status.'
       }
       return errors
     },

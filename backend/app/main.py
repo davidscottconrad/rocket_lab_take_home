@@ -8,7 +8,6 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import routes
-from app.docs import router as docs_router
 from app.seed import seed
 
 # The built frontend. The path is the same in the repo and in the Docker image.
@@ -24,11 +23,9 @@ async def lifespan(app: FastAPI):
     yield
 
 
-# The built-in docs page is replaced by the one in docs.py.
-app = FastAPI(title="Satellite Telemetry API", docs_url=None, lifespan=lifespan)
+app = FastAPI(title="Satellite Telemetry API", lifespan=lifespan)
 app.include_router(routes.router)
 app.include_router(routes.satellites_router)
-app.include_router(docs_router)
 
 
 # The default 422 body echoes the rejected input. NaN, Infinity or a lone

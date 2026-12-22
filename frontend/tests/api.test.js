@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createTelemetry, deleteTelemetry, fetchTelemetry } from '../src/api.js'
 import { fakeFetch, json, page } from './helpers.js'
 
-const UNREACHABLE = "Can't reach the server. Check that it is running and try again."
+const UNREACHABLE = "We couldn't connect. Check your internet connection, or try again in a few minutes."
 
 describe('api', () => {
   it.each([
@@ -17,7 +17,7 @@ describe('api', () => {
     expect([error.message, error.status]).toEqual([UNREACHABLE, status])
   })
 
-  it('names each rejected field of a 422', async () => {
+  it('names the rejected fields of a 422 in plain words', async () => {
     const detail = [
       { loc: ['body', 'altitude'], msg: 'Input should be greater than 0' },
       { loc: ['body', 'status'], msg: 'Field required' },
@@ -25,27 +25,27 @@ describe('api', () => {
     fakeFetch(json({ detail }, 422))
 
     await expect(createTelemetry({})).rejects.toMatchObject({
-      message: 'altitude: Input should be greater than 0; status: Field required',
+      message: 'Please check the altitude and health status, then try again.',
       status: 422,
     })
   })
 
-  it('shows the detail of a 409', async () => {
-    const detail = 'Storage is full (1000 entries). Delete an entry before adding another.'
-    fakeFetch(json({ detail }, 409))
+  it('says the list is full on a 409', async () => {
+    fakeFetch(json({ detail: 'Storage is full (1000 entries).' }, 409))
 
-    await expect(createTelemetry({})).rejects.toMatchObject({ message: detail, status: 409 })
+    await expect(createTelemetry({})).rejects.toMatchObject({
+      message: 'The list is full. Delete an entry to make room for a new one.',
+      status: 409,
+    })
   })
 
   it.each([
-    [409, '<html>not JSON</html>'],
-    [409, '{}'],
     [422, '<html>not JSON</html>'],
     [500, 'Internal Server Error'],
   ])('gives the general message for a %i it cannot explain', async (status, body) => {
     fakeFetch(new Response(body, { status }))
     await expect(createTelemetry({})).rejects.toMatchObject({
-      message: `Something went wrong (status ${status}). Please try again.`,
+      message: 'Something went wrong on our end. Please try again.',
       status,
     })
   })

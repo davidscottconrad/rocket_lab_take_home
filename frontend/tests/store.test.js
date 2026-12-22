@@ -31,7 +31,7 @@ describe('telemetry store', () => {
       sortBy: 'altitude',
       order: 'asc',
     })
-    expect(store.loadError).toContain('status 500')
+    expect(store.loadError).toContain('went wrong')
 
     await store.retry()
 
@@ -46,7 +46,7 @@ describe('telemetry store', () => {
     await store.deleteEntry(1)
 
     expect(store.items).toEqual([])
-    expect(store.deleteError).toBe('That entry had already been deleted.')
+    expect(store.deleteError).toBe('That entry was already deleted.')
   })
 
   it('keeps the rows and does not reload when a delete fails', async () => {
@@ -55,7 +55,7 @@ describe('telemetry store', () => {
     await store.deleteEntry(1)
 
     expect(store.items).toEqual([entry(1)])
-    expect(store.deleteError).toContain('status 500')
+    expect(store.deleteError).toContain('went wrong')
     expect(calls).toHaveLength(2)
   })
 

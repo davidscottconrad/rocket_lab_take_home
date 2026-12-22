@@ -33,15 +33,15 @@ const typedValues = (wrapper) =>
 describe('TelemetryForm', () => {
   it.each([
     ['a blank satellite ID', '#satellite-id', '   ', 'Enter a satellite ID.'],
-    ['a 65-character satellite ID', '#satellite-id', 'x'.repeat(65), 'Use at most 64 characters.'],
-    ['a missing timestamp', '#timestamp', '', 'Enter a complete date and time.'],
+    ['a 65-character satellite ID', '#satellite-id', 'x'.repeat(65), 'Satellite ID can be up to 64 characters.'],
+    ['a missing timestamp', '#timestamp', '', 'Enter both a date and a time.'],
     ['an empty altitude', '#altitude', '', 'Enter an altitude above 0.'],
     ['a zero altitude', '#altitude', '0', 'Enter an altitude above 0.'],
     ['a negative altitude', '#altitude', '-1', 'Enter an altitude above 0.'],
     ['an empty velocity', '#velocity', '', 'Enter a velocity above 0.'],
     ['a zero velocity', '#velocity', '0', 'Enter a velocity above 0.'],
     ['a negative velocity', '#velocity', '-1', 'Enter a velocity above 0.'],
-    ['no status', '#status', '', 'Choose a status.'],
+    ['no status', '#status', '', 'Choose a health status.'],
   ])('rejects %s without sending anything', async (_, field, value, message) => {
     const calls = fakeFetch()
     const wrapper = await mountFilled({ ...VALID, [field]: value })
@@ -87,7 +87,7 @@ describe('TelemetryForm', () => {
     const wrapper = await mountFilled(VALID)
     await submit(wrapper)
 
-    expect(errorTexts(wrapper)).toEqual(['altitude: Too high'])
+    expect(errorTexts(wrapper)).toEqual(['Please check the altitude, then try again.'])
     expect(typedValues(wrapper)).toEqual(Object.values(VALID))
 
     await submit(wrapper)

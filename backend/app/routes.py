@@ -39,8 +39,6 @@ def not_found(entry_id: int) -> HTTPException:
     return HTTPException(404, f"Telemetry entry {entry_id} not found")
 
 
-# Plain def, not async def: FastAPI runs these in a thread pool, so waiting on
-# the repository lock never blocks the event loop.
 @router.get("", response_model=TelemetryPage)
 def list_telemetry(
     repo: Repository,
