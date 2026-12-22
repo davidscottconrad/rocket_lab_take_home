@@ -222,6 +222,14 @@ td {
   white-space: nowrap;
 }
 
+/* A long satellite ID wraps, so it can't push the other columns off screen. */
+td:first-child {
+  min-width: 7.5rem;
+  max-width: 16rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 .sort-button {
   height: auto;
   min-height: 2rem;
@@ -414,6 +422,7 @@ td {
   grid-column: 1 / -1;
   flex-basis: 100%;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .notice:empty {

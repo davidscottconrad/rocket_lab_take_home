@@ -46,8 +46,9 @@ def list_telemetry(
     status: Status | None = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(alias="pageSize", ge=1, le=100)] = 20,
+    # IDs count up, so sorting by id gives the order entries were added in.
     sort_by: Annotated[
-        Literal["timestamp", "altitude", "velocity"], Query(alias="sortBy")
+        Literal["timestamp", "altitude", "velocity", "id"], Query(alias="sortBy")
     ] = "timestamp",
     order: Literal["asc", "desc"] = "desc",
 ):

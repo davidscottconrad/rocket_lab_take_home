@@ -130,12 +130,12 @@ describe('telemetry store', () => {
     ])
   })
 
-  it('shows the first page of everything after an add, so the entry is not hidden', async () => {
+  it('shows everything, last added first, after an add, so the entry is not hidden', async () => {
     const calls = fakeFetch(json(entry(1), 201), page([entry(1)]))
-    store.$patch({ filters: { satelliteId: 'OTHER', status: 'critical' }, page: 3 })
+    store.$patch({ filters: { satelliteId: 'OTHER', status: 'critical' }, sortBy: 'altitude', order: 'asc', page: 3 })
     await store.addEntry(entry(1))
 
-    expect(calls[1].query).toMatchObject({ page: '1' })
+    expect(calls[1].query).toMatchObject({ page: '1', sortBy: 'id', order: 'desc' })
     expect(calls[1].query).not.toHaveProperty('satelliteId')
     expect(calls[1].query).not.toHaveProperty('status')
     expect(store.addNotice).toBe('Added an entry for SAT-1.')

@@ -119,9 +119,12 @@ export const useTelemetryStore = defineStore('telemetry', {
         this.addError = error.message
         return false
       }
-      // A filter or a later page could hide the new entry, so show the first
-      // page of everything. A failed reload still returns true: it is saved.
+      // A filter, the sorting or a later page could hide the new entry, so show
+      // everything with the last added first. A failed reload still returns
+      // true: it is saved.
       this.filters = { satelliteId: '', status: '' }
+      this.sortBy = 'id'
+      this.order = 'desc'
       this.page = 1
       await this.loadEntries()
       this.addNotice = `Added an entry for ${entry.satelliteId}.`

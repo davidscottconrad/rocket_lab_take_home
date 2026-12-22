@@ -79,7 +79,7 @@ Parameters for `GET /telemetry`, all optional:
 | `status` | `healthy`, `warning`, `critical` | all |
 | `page` | 1 or more | 1 |
 | `pageSize` | 1 to 100 | 20 |
-| `sortBy` | `timestamp`, `altitude`, `velocity` | `timestamp` |
+| `sortBy` | `timestamp`, `altitude`, `velocity`, `id` (the order entries were added) | `timestamp` |
 | `order` | `asc`, `desc` | `desc` |
 
 Parameters for `GET /satellites`, all optional:
@@ -104,7 +104,7 @@ curl -X POST http://localhost:8000/telemetry \
 - **Filtering, sorting and paging happen in the API.** The browser only holds one page, so sorting there would only sort that page.
 - **One container serves both the API and the built frontend.** They share an address, so no CORS setup is needed. In development, the Vite proxy does the same job.
 - **The frontend uses Vue 3's Options API with Pinia.** The store holds the list, filters, sorting and errors, and all HTTP calls are in one file.
-- **The list reloads after an add or delete**, instead of being changed in the browser. That keeps the order, filters and total correct. After an add, the filters are cleared so they can't hide the new entry. A reload button (the circular arrow) fetches the list again.
+- **The list reloads after an add or delete**, instead of being changed in the browser. That keeps the order, filters and total correct. After an add, the filters are cleared and the list is sorted by last added, so the new entry is at the top. A reload button (the circular arrow) fetches the list again.
 
 ## Assumptions
 

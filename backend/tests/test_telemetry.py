@@ -208,7 +208,7 @@ def create_sort_rows(client):
 @pytest.mark.parametrize("order", ["asc", "desc"])
 @pytest.mark.parametrize(
     "sort_by, expected",
-    [("timestamp", [1, 3, 0, 2]), ("altitude", [2, 1, 3, 0]), ("velocity", [3, 0, 2, 1])],
+    [("timestamp", [1, 3, 0, 2]), ("altitude", [2, 1, 3, 0]), ("velocity", [3, 0, 2, 1]), ("id", [0, 1, 2, 3])],
 )
 def test_sorting(client, sort_by, expected, order):
     created = create_sort_rows(client)
@@ -255,7 +255,7 @@ def test_largest_page_size_is_accepted(client):
 
 @pytest.mark.parametrize(
     "query",
-    ["page=0", "page=x", "pageSize=0", "pageSize=101", "sortBy=id", "order=up", "status=broken"],
+    ["page=0", "page=x", "pageSize=0", "pageSize=101", "sortBy=status", "order=up", "status=broken"],
 )
 def test_bad_query_parameter_is_rejected(client, query):
     assert client.get(f"/telemetry?{query}").status_code == 422
