@@ -32,6 +32,17 @@ In a production environment, I would test locally first, then in dev, and then o
 
 In the initial testing, I saw that some of the text boxes were different shapes, so I sent Claude a screenshot and asked it to fix them. I also noticed right away that searching by satellite name required the user to already know the name. So I asked Claude to add autocomplete to that field, so that typing a single letter would show matching satellites, and just clicking into the field would show all the options. I also noticed the page wouldn't refresh after adding a new entry, so I asked Claude to make it refresh automatically and to add a manual refresh button as a fallback. After this, I was happy with how it looked from a user's perspective.
 
+I also asked Claude to do one more review by testing like a human would, to see if it found any issues. It found:
+
+- Form error messages stayed after a field was corrected, until the form was submitted again.
+- An empty satellite ID filter (`?satelliteId=`) returned nothing instead of everything.
+- There was no tab icon.
+- A newly added entry could be hidden by an active filter, with no confirmation.
+- Some unusual ISO 8601 date formats were rejected.
+- On narrow screens, you have to scroll the table sideways to reach Delete.
+
+I asked it to fix the first five and redeploy, and I tested them myself. I reviewed the last one and decided that mobile was out of scope for this project.
+
 I then moved on to testing the APIs thoroughly through Swagger. I chose FastAPI because it generates a Swagger page natively, which makes testing easy. I started with good values that should work for each of the APIs, then moved on to bad values to check the error handling. Once I was satisfied, I asked Claude to commit and I started a code review.
 
 After the commit, I started reviewing the code myself, beginning with the backend. I went through each file in this order: `main.py`, `repository.py`, `schemas.py` and `routes.py`.
@@ -44,16 +55,7 @@ After that, I went through the Vue JS. First I learned how the main page was put
 
 ### Second review
 
-After doing a final inspection, I wrote this report and went through each of the requirements again to double-check everything. I also asked Claude to do one more review by testing like a human would, to see if it found any issues. It found:
-
-- Form error messages stayed after a field was corrected, until the form was submitted again.
-- An empty satellite ID filter (`?satelliteId=`) returned nothing instead of everything.
-- There was no tab icon.
-- A newly added entry could be hidden by an active filter, with no confirmation.
-- Some unusual ISO 8601 date formats were rejected.
-- On narrow screens, you have to scroll the table sideways to reach Delete.
-
-I asked it to fix the first five and redeploy, and I tested them myself. I reviewed the last one and decided that mobile was out of scope for this project.
+After doing a final inspection, I wrote this report and went through each of the requirements again to double-check everything.
 
 ### Write-up
 
