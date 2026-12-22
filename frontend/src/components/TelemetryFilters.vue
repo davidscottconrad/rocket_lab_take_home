@@ -1,5 +1,5 @@
 <script>
-import { mapActions } from 'pinia'
+import { mapActions, mapState } from 'pinia'
 
 import { useTelemetryStore } from '../stores/telemetry.js'
 import SatelliteSearch from './SatelliteSearch.vue'
@@ -12,6 +12,18 @@ export default {
     return {
       draft: { satelliteId: '', status: '' },
     }
+  },
+
+  computed: {
+    ...mapState(useTelemetryStore, ['filters']),
+  },
+
+  // The store resets the filters after an add, so the fields must follow.
+  watch: {
+    filters(filters) {
+      this.$refs.search.close()
+      this.draft = { ...filters }
+    },
   },
 
   methods: {

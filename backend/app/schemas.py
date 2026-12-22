@@ -5,6 +5,8 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from pydantic.alias_generators import to_camel
 
+from app.iso8601 import parse_iso8601
+
 
 MAX_SATELLITE_ID_LENGTH = 64
 
@@ -50,12 +52,9 @@ class TelemetryCreate(TelemetryBase):
     def parse_timestamp(cls, value):
         if not isinstance(value, str):
             raise ValueError("timestamp must be an ISO 8601 string")
-        # fromisoformat allows any separator; ISO 8601 requires "T".
-        if "T" not in value:
-            raise ValueError("timestamp must be an ISO 8601 string")
         try:
-            parsed = datetime.fromisoformat(value)
-        except ValueError:
+            parsed = parse_iso8601(value)
+        except (ValueError, OverflowError):
             # Python's message quotes the input, which may not be encodable.
             raise ValueError("timestamp must be an ISO 8601 string")
         if parsed.utcoffset() is None:

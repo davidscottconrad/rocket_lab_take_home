@@ -26,7 +26,7 @@ export default {
   },
 
   computed: {
-    ...mapState(useTelemetryStore, ['addError']),
+    ...mapState(useTelemetryStore, ['addError', 'addNotice']),
   },
 
   // Editing a field removes its message; submitting checks everything again.
@@ -187,5 +187,7 @@ export default {
     <div class="actions">
       <button type="submit" :disabled="submitting">Add entry</button>
     </div>
+    <!-- Always present, so screen readers announce the text when it appears. -->
+    <p class="notice" role="status">{{ addNotice }}</p>
   </form>
 </template>

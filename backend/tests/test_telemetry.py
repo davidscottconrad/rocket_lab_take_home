@@ -286,3 +286,37 @@ def test_satellite_search(client, params, expected):
 @pytest.mark.parametrize("query", [f"search={'x' * 65}", "limit=0", "limit=51"])
 def test_bad_satellite_search_is_rejected(client, query):
     assert client.get(f"/satellites?{query}").status_code == 422
+
+
+@pytest.mark.parametrize(
+    "sent, stored",
+    [
+        pytest.param("2026-015T12:00:00Z", "2026-01-15T12:00:00Z", id="ordinal"),
+        pytest.param("2026015T120000Z", "2026-01-15T12:00:00Z", id="ordinal-basic"),
+        pytest.param("2024-366T12:00:00Z", "2024-12-31T12:00:00Z", id="ordinal-leap"),
+        pytest.param("2026-W03-4T12:00:00Z", "2026-01-15T12:00:00Z", id="week"),
+        pytest.param("20260115T120000Z", "2026-01-15T12:00:00Z", id="basic"),
+        pytest.param("2026-01-15T24:00:00Z", "2026-01-16T00:00:00Z", id="24h"),
+        pytest.param("2026-12-31T2400+01:00", "2026-12-31T23:00:00Z", id="24h-offset"),
+        pytest.param("2026-01-15T12Z", "2026-01-15T12:00:00Z", id="hour-only"),
+    ],
+)
+def test_other_iso_8601_forms_are_accepted(client, sent, stored):
+    assert create(client, timestamp=sent)["timestamp"] == stored
+
+
+@pytest.mark.parametrize(
+    "sent",
+    [
+        "2026-000T12:00:00Z",
+        "2026-366T12:00:00Z",
+        "2026-01-15T24:30:00Z",
+        "2026-01-15T24:00:01Z",
+        "2026-01-15T25:00:00Z",
+        "9999-12-31T24:00:00Z",
+    ],
+)
+def test_impossible_date_times_are_rejected(client, sent):
+    response = client.post("/telemetry", json=payload(timestamp=sent))
+
+    assert_rejected(client, response, "timestamp")

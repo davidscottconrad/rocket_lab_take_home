@@ -370,3 +370,21 @@ td {
     padding-top: 0;
   }
 }
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Takes a full row under the form's fields, and no space while empty. */
+.notice {
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.notice:empty {
+  position: absolute;
+}

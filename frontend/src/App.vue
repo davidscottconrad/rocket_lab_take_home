@@ -54,7 +54,10 @@ export default {
       <TelemetryFilters />
       <!-- Sticks to the top of the screen, so it is seen from the last row. -->
       <p v-if="deleteError" class="error banner" role="alert">{{ deleteError }}</p>
-      <p class="count" role="status">{{ countText }}</p>
+      <div class="toolbar">
+        <p class="count" role="status">{{ countText }}</p>
+        <button type="button" :disabled="loading" @click="retry">Reload</button>
+      </div>
 
       <div v-if="loadError">
         <p class="error" role="alert">{{ loadError }}</p>

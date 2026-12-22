@@ -104,12 +104,13 @@ curl -X POST http://localhost:8000/telemetry \
 - **Filtering, sorting and paging happen in the API.** The browser only holds one page, so sorting there would only sort that page.
 - **One container serves both the API and the built frontend.** They share an address, so no CORS setup is needed. In development, the Vite proxy does the same job.
 - **The frontend uses Vue 3's Options API with Pinia.** The store holds the list, filters, sorting and errors, and all HTTP calls are in one file.
-- **The list reloads after an add or delete**, instead of being changed in the browser. That keeps the order, filters and total correct.
+- **The list reloads after an add or delete**, instead of being changed in the browser. That keeps the order, filters and total correct. After an add, the filters are cleared so they can't hide the new entry. A Reload button fetches the list again.
 
 ## Assumptions
 
 - `status` is `healthy`, `warning` or `critical`. The brief names only the first and last, as examples.
 - Altitude is in km and velocity in km/s. Both must be above zero.
+- Timestamps are ISO 8601 (calendar, ordinal or week dates, with or without separators, including `24:00`), with `T` before the time.
 - Timestamps must include a timezone and are converted to UTC. The dashboard shows UTC, and the form reads the typed time as UTC.
 - `satelliteId` is 1 to 64 characters, not counting spaces at either end. Filtering on it is an exact, case-sensitive match; the dashboard's search only suggests stored IDs, ignoring case.
 - "Retrieve all" means all pages: `GET /telemetry` is paginated by default.

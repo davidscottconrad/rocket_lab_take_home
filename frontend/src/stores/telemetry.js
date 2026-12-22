@@ -26,6 +26,7 @@ export const useTelemetryStore = defineStore('telemetry', {
     loading: false,
     loadError: null,
     addError: null,
+    addNotice: null,
     deleteError: null,
   }),
 
@@ -74,6 +75,7 @@ export const useTelemetryStore = defineStore('telemetry', {
     // Called whenever the user starts something new.
     clearActionErrors() {
       this.addError = null
+      this.addNotice = null
       this.deleteError = null
     },
 
@@ -117,9 +119,12 @@ export const useTelemetryStore = defineStore('telemetry', {
         this.addError = error.message
         return false
       }
-      // Reload so that the order, filters and total stay right. A failed
-      // reload still returns true: the entry is saved.
+      // A filter or a later page could hide the new entry, so show the first
+      // page of everything. A failed reload still returns true: it is saved.
+      this.filters = { satelliteId: '', status: '' }
+      this.page = 1
       await this.loadEntries()
+      this.addNotice = `Added an entry for ${entry.satelliteId}.`
       return true
     },
 
