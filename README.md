@@ -59,7 +59,7 @@ cd frontend && npm test
 ```
 
 - The backend tests call each endpoint and cover validation, filtering, sorting, paging, the entry limit, the example data and serving the frontend.
-- The frontend tests cover the form, table, filters, pagination, store and API calls, with only `fetch` and the delete confirmation faked.
+- The frontend tests cover the form, table, filters, pagination, store and API calls, with only `fetch` faked.
 
 ## API
 
@@ -104,7 +104,7 @@ curl -X POST http://localhost:8000/telemetry \
 - **Filtering, sorting and paging happen in the API.** The browser only holds one page, so sorting there would only sort that page.
 - **One container serves both the API and the built frontend.** They share an address, so no CORS setup is needed. In development, the Vite proxy does the same job.
 - **The frontend uses Vue 3's Options API with Pinia.** The store holds the list, filters, sorting and errors, and all HTTP calls are in one file.
-- **The list reloads after an add or delete**, instead of being changed in the browser. That keeps the order, filters and total correct. After an add, the filters are cleared so they can't hide the new entry. A Reload button fetches the list again.
+- **The list reloads after an add or delete**, instead of being changed in the browser. That keeps the order, filters and total correct. After an add, the filters are cleared so they can't hide the new entry. A reload button (the circular arrow) fetches the list again.
 
 ## Assumptions
 

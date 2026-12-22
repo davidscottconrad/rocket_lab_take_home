@@ -2,6 +2,7 @@
 import { mapActions, mapState } from 'pinia'
 
 import { useTelemetryStore } from '../stores/telemetry.js'
+import ConfirmDialog from './ConfirmDialog.vue'
 
 // The columns the API can sort by.
 const SORT_COLUMNS = [
@@ -11,8 +12,11 @@ const SORT_COLUMNS = [
 ]
 
 export default {
+  components: { ConfirmDialog },
+
   data() {
-    return { sortColumns: SORT_COLUMNS }
+    // pendingDelete is the entry the dialog is asking about, or null.
+    return { sortColumns: SORT_COLUMNS, pendingDelete: null }
   },
 
   computed: {
@@ -42,10 +46,10 @@ export default {
       return `entry for ${entry.satelliteId} at ${this.formatTime(entry.timestamp)} UTC`
     },
 
-    confirmDelete(entry) {
-      if (window.confirm(`Delete the ${this.describe(entry)}? This cannot be undone.`)) {
-        this.deleteEntry(entry.id)
-      }
+    confirmDelete() {
+      const { id } = this.pendingDelete
+      this.pendingDelete = null
+      this.deleteEntry(id)
     },
   },
 }
@@ -96,7 +100,7 @@ export default {
               <button
                 type="button"
                 :aria-label="`Delete ${describe(entry)}`"
-                @click="confirmDelete(entry)"
+                @click="pendingDelete = entry"
               >
                 Delete
               </button>
@@ -111,5 +115,14 @@ export default {
       <span class="spinner" aria-hidden="true"></span>
       <span class="loading-label">Loading</span>
     </div>
+
+    <ConfirmDialog
+      v-if="pendingDelete"
+      title="Delete entry?"
+      :message="`The ${describe(pendingDelete)} will be removed. This cannot be undone.`"
+      confirm-label="Delete"
+      @confirm="confirmDelete"
+      @cancel="pendingDelete = null"
+    />
   </div>
 </template>

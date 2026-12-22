@@ -1,5 +1,5 @@
 import { flushPromises } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import TelemetryTable from '../src/components/TelemetryTable.vue'
 import { useTelemetryStore } from '../src/stores/telemetry.js'
@@ -13,6 +13,9 @@ async function mountLoaded() {
 
 const deleteButtons = (wrapper) => wrapper.findAll('button[aria-label^="Delete"]')
 
+const dialogButton = (wrapper, text) =>
+  wrapper.findAll('dialog button').find((button) => button.text() === text)
+
 describe('TelemetryTable', () => {
   it('shows the time in UTC', async () => {
     fakeFetch(page([entry(1)]))
@@ -20,20 +23,19 @@ describe('TelemetryTable', () => {
     expect(wrapper.text()).toContain('2026-03-01 12:30:15')
   })
 
-  it('sends nothing when a delete is cancelled', async () => {
-    const confirm = vi.fn(() => false)
-    vi.stubGlobal('confirm', confirm)
+  it('asks first, and sends nothing when cancelled', async () => {
     const calls = fakeFetch(page([entry(1)]))
     const wrapper = await mountLoaded()
 
     await deleteButtons(wrapper)[0].trigger('click')
+    expect(wrapper.find('dialog').text()).toContain('entry for SAT-1')
+    await dialogButton(wrapper, 'Cancel').trigger('click')
 
-    expect(confirm).toHaveBeenCalledOnce()
+    expect(wrapper.find('dialog').exists()).toBe(false)
     expect(calls).toHaveLength(1)
   })
 
   it('deletes the chosen row once confirmed, then reloads', async () => {
-    vi.stubGlobal('confirm', () => true)
     const calls = fakeFetch(
       page([entry(1), entry(2)]),
       new Response(null, { status: 204 }),
@@ -42,6 +44,7 @@ describe('TelemetryTable', () => {
     const wrapper = await mountLoaded()
 
     await deleteButtons(wrapper)[1].trigger('click')
+    await dialogButton(wrapper, 'Delete').trigger('click')
     await flushPromises()
 
     expect(calls[1]).toMatchObject({ method: 'DELETE', path: '/telemetry/2' })

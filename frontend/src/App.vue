@@ -50,24 +50,38 @@ export default {
     </section>
 
     <section>
-      <h2>Entries</h2>
+      <div class="section-header">
+        <h2>Entries</h2>
+        <!-- The arrow is decoration, so the button's name comes from aria-label. -->
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Reload"
+          title="Reload"
+          :disabled="loading"
+          @click="retry"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.34-5.66M20 3v5h-5" />
+          </svg>
+        </button>
+      </div>
       <TelemetryFilters />
       <!-- Sticks to the top of the screen, so it is seen from the last row. -->
       <p v-if="deleteError" class="error banner" role="alert">{{ deleteError }}</p>
-      <div class="toolbar">
-        <p class="count" role="status">{{ countText }}</p>
-        <button type="button" :disabled="loading" @click="retry">Reload</button>
-      </div>
 
       <div v-if="loadError">
         <p class="error" role="alert">{{ loadError }}</p>
         <button type="button" @click="retry">Retry</button>
         <span v-if="loading" class="delayed"> Loading…</span>
       </div>
-      <template v-else>
-        <TelemetryTable />
-        <TelemetryPagination />
-      </template>
+      <TelemetryTable v-else />
+
+      <!-- The count stays in the page during errors, so changes are announced. -->
+      <div class="table-footer">
+        <p class="count" role="status">{{ countText }}</p>
+        <TelemetryPagination v-if="!loadError" />
+      </div>
     </section>
   </main>
 </template>
