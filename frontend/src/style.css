@@ -1,0 +1,166 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f5f6f8;
+  color: #1a1d23;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 1.15rem;
+}
+
+section {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #d5d9e0;
+  border-radius: 8px;
+}
+
+/* As many columns as fit; one column on a phone. 15rem fits a full timestamp. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+label {
+  font-weight: 600;
+}
+
+input,
+select,
+button {
+  min-height: 2.5rem;
+  border: 1px solid #6b7280;
+  border-radius: 6px;
+  font: inherit;
+}
+
+input,
+select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+  background: #fff;
+  color: inherit;
+}
+
+input[aria-invalid='true'],
+select[aria-invalid='true'] {
+  border: 2px solid #a11b1b;
+}
+
+button {
+  padding: 0.25rem 1rem;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+}
+
+button[type='submit'] {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* The top padding lines the buttons up with the inputs, below the labels. */
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  padding-top: 1.75rem;
+}
+
+.error {
+  color: #a11b1b;
+}
+
+/* A wide table scrolls in here, so the page never scrolls sideways. */
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #d5d9e0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.status {
+  display: inline-block;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.status-healthy {
+  background: #e3f4e8;
+  color: #14602e;
+}
+
+.status-warning {
+  background: #fdf0d5;
+  color: #7a4b00;
+}
+
+.status-critical {
+  background: #fde5e5;
+  color: #9f1c1c;
+}
+
+@media (max-width: 30rem) {
+  main {
+    padding: 0.5rem;
+  }
+
+  section {
+    padding: 0.75rem;
+  }
+
+  .actions {
+    padding-top: 0;
+  }
+}
