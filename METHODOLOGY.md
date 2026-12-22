@@ -1,5 +1,15 @@
 # Methodology
 
+## Summary
+
+- **Plan:** I gave Claude the brief and my stack (FastAPI, in-memory storage, Vue and AWS) and reviewed its plan.
+- **Build:** An Opus command agent ran the work through other agents, while I reviewed with the main agent.
+- **Deploy:** AWS Lightsail, chosen for its simplicity on a small project.
+- **Test and review:** I tested the UI and APIs by hand, then went through the code file by file and route by route.
+- **Final check:** A last agent review and my own pass through the requirements.
+
+## Details
+
 1. I gave Claude the context, including the emails showing I was allowed to use Claude Code, the whole PDF, and the general framework I wanted to use: FastAPI for its Swagger for easy testing, an in-memory repository for the database, and a Vue frontend, as that's the frontend I have the most experience with.
 
    I then asked it to write a plan of action. I also asked it to add the plan for deployment, as I wanted to use AWS. I told it I would create an IAM user for it and give it access to that user via the CLI, so it could deploy everything for me.
