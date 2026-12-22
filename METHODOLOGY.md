@@ -10,41 +10,51 @@
 
 ## Details
 
-1. I gave Claude the context, including the emails showing I was allowed to use Claude Code, the whole PDF, and the general framework I wanted to use: FastAPI for its Swagger for easy testing, an in-memory repository for the database, and a Vue frontend, as that's the frontend I have the most experience with.
+### Plan
 
-   I then asked it to write a plan of action. I also asked it to add the plan for deployment, as I wanted to use AWS. I told it I would create an IAM user for it and give it access to that user via the CLI, so it could deploy everything for me.
+I gave Claude the context, including the emails showing I was allowed to use Claude Code, the whole PDF, and the general framework I wanted to use: FastAPI, because its built-in Swagger makes testing easy; an in-memory repository for the database; and a Vue frontend, as that's the framework I have the most experience with.
 
-   The most important thing I did here was to tell it to use an Opus command agent on medium effort. That agent should handle the building of all the pieces of the application. It should spin up agents with a model level and thinking effort of its choosing for cost vs. performance. This allowed me to talk to the main agent to make changes and get reviews, while the command agent continued working.
+I then asked it to write a plan of action, including a plan for deployment, as I wanted to use AWS. I told it I would create an IAM user and give it CLI access to that user, so it could deploy everything for me.
 
-2. I reviewed the plan of action and made a few small adjustments. Then I created a repository in GitHub and gave it to Claude to add to the plan. Then I told it to start the work.
+The most important thing I did at this stage was to tell it to use an Opus command agent on medium effort. That agent would handle building all the pieces of the application, spinning up other agents and choosing each one's model and thinking effort to balance cost and performance. This let me talk to the main agent to make changes and get reviews while the command agent kept working.
 
-3. I let it complete the entire project by itself. Then I did some simple manual testing to confirm it was working. I had it commit.
+I reviewed the plan of action and made a few small adjustments. Then I created a GitHub repository, gave it to Claude to add to the plan, and told it to start the work.
 
-4. After that commit, I deployed it on AWS, before doing my first review. Claude chose to use AWS Lightsail (its container service) because it was an all-in-one service for simple applications like this one. I didn't need to wrangle with ECR, ECS or any other AWS service for this small project. For production systems, I prefer to use those, or Lambda, with infrastructure as code. But for this project Lightsail was perfect.
+### Execute
 
-   In a production environment, I would test locally first, then in dev, then do a PR and review to staging before going to prod.
+I let it complete the entire project by itself, then did some simple manual testing to confirm it was working, and had it commit.
 
-5. In the initial testing, I saw some of the text boxes were different shapes, so I sent Claude a screenshot of them and asked it to update them. I also noticed right away that the search for satellite name required a user to know the satellite name to find it. So I asked Claude to add an autocomplete on keypress in that field, so one letter could show the satellites, or if you entered the field you would see all the options. I also noticed the page wouldn't refresh after adding a new entry, so I asked Claude to auto-refresh and to add a manual refresh button as a fallback. After this, I was happy with the way it looked from a user's perspective.
+After that commit, I deployed it on AWS, before doing my first review. Claude chose AWS Lightsail (its container service) because it's an all-in-one service for simple applications like this one. I didn't need to wrangle with ECR, ECS or any other AWS service for this small project. For production systems, I prefer to use those, or Lambda, with infrastructure as code, but for this project Lightsail was perfect.
 
-   I moved on to testing the APIs thoroughly through Swagger. I chose FastAPI because it natively creates a Swagger for easy testing. I started testing by adding good values that should work for each of the APIs. After doing so, I started adding bad values to check the error handling. Once I was satisfied, I asked Claude to commit and I started a code review.
+In a production environment, I would test locally first, then in dev, and then open a PR for review into staging before going to prod.
 
-6. After the commit, I started to review the code myself. I started with the backend. I went through each file in this order: `main.py`, `repository.py`, `schemas.py` and `routes.py`.
+### Review
 
-   I noticed there was an entire file for validating the ISO date. I thought there might be a function or library for that already, so I asked Claude to find one. It found `python-dateutil`. I reviewed it, decided that was better and had it change it out.
+In the initial testing, I saw that some of the text boxes were different shapes, so I sent Claude a screenshot and asked it to fix them. I also noticed right away that searching by satellite name required the user to already know the name. So I asked Claude to add autocomplete to that field, so that typing a single letter would show matching satellites, and just clicking into the field would show all the options. I also noticed the page wouldn't refresh after adding a new entry, so I asked Claude to make it refresh automatically and to add a manual refresh button as a fallback. After this, I was happy with how it looked from a user's perspective.
 
-   After I had a good understanding of what each file did, I went through the code as a trace starting at the routes. I did this for each route.
+I then moved on to testing the APIs thoroughly through Swagger. I chose FastAPI because it generates a Swagger page natively, which makes testing easy. I started with good values that should work for each of the APIs, then moved on to bad values to check the error handling. Once I was satisfied, I asked Claude to commit and I started a code review.
 
-   After that I went through the Vue JS. First I understood the main page framework, but then moved on to understanding Pinia as our state management tool.
+After the commit, I started reviewing the code myself, beginning with the backend. I went through each file in this order: `main.py`, `repository.py`, `schemas.py` and `routes.py`.
 
-7. After doing a final inspection, I wrote this report and went through each of the requirements again to double-check everything. I also asked Claude to do one more review by testing like a human would, to see if it found any issues. It found:
+I noticed there was an entire file for validating the ISO date. I thought there might already be a function or library for that, so I asked Claude to find one. It found `python-dateutil`. I reviewed it, decided it was better and had Claude swap it in.
 
-   - Form error messages stayed after a field was corrected, until the form was submitted again.
-   - An empty satellite ID filter (`?satelliteId=`) returned nothing instead of everything.
-   - There was no tab icon.
-   - A newly added entry could be hidden by an active filter, with no confirmation.
-   - Some unusual ISO 8601 date formats were rejected.
-   - On narrow screens, you have to scroll the table sideways to reach Delete.
+Once I had a good understanding of what each file did, I traced through the code for each route, starting at the route itself.
 
-   I asked it to fix the first five and redeploy, and I tested them myself. I reviewed the last one and decided mobile is out of scope for this project.
+After that, I went through the Vue JS. First I learned how the main page was put together, then moved on to understanding Pinia, our state management tool.
 
-8. Finally, I reviewed the packaging, including this document and the repo, and submitted it through the link in the email.
+### Second review
+
+After doing a final inspection, I wrote this report and went through each of the requirements again to double-check everything. I also asked Claude to do one more review by testing like a human would, to see if it found any issues. It found:
+
+- Form error messages stayed after a field was corrected, until the form was submitted again.
+- An empty satellite ID filter (`?satelliteId=`) returned nothing instead of everything.
+- There was no tab icon.
+- A newly added entry could be hidden by an active filter, with no confirmation.
+- Some unusual ISO 8601 date formats were rejected.
+- On narrow screens, you have to scroll the table sideways to reach Delete.
+
+I asked it to fix the first five and redeploy, and I tested them myself. I reviewed the last one and decided that mobile was out of scope for this project.
+
+### Turn in
+
+Finally, I reviewed the packaging, including this document and the repo, and submitted it through the link in the email.
