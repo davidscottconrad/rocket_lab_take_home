@@ -2,7 +2,7 @@
 
 A small web app for viewing, filtering, adding and deleting satellite telemetry. It has a REST API (Python, FastAPI) and a dashboard (Vue 3) that uses it.
 
-Live demo: _link to be added_
+Live demo: https://telemetry.ty1c5shyw0ba6.us-east-1.cs.amazonlightsail.com/
 
 ## Requirements
 
